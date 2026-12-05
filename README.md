@@ -1,5 +1,9 @@
 # salon-backend
 
+[![CI](https://github.com/Salon-Web-App/salon-backend/actions/workflows/ci.yml/badge.svg)](https://github.com/Salon-Web-App/salon-backend/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Salon-Web-App/salon-backend/actions/workflows/codeql.yml/badge.svg)](https://github.com/Salon-Web-App/salon-backend/actions/workflows/codeql.yml)
+[![Image](https://github.com/Salon-Web-App/salon-backend/actions/workflows/image.yml/badge.svg)](https://github.com/Salon-Web-App/salon-backend/actions/workflows/image.yml)
+
 API, admin backoffice and background worker for a makeup studio booking
 platform. Customers book a service or package, verify by OTP, and can later
 reschedule or cancel with their application ID. Staff manage everything from
@@ -89,6 +93,36 @@ npm run format:check
 
 The test setup refuses to run unless the database name contains `test`,
 because the tests truncate every table.
+
+## CI
+
+```mermaid
+flowchart LR
+  pr[PR or push to main] --> checks[lint, test, gitleaks, codeql, npm-audit, hadolint]
+  pr --> build[docker build] --> trivy[trivy scan]
+  trivy -->|main only| push[push to ghcr :sha]
+  push --> sign[cosign sign + sbom] --> verify[cosign verify]
+```
+
+| Check        | Tool                                                    |
+| ------------ | ------------------------------------------------------- |
+| lint, format | eslint, prettier                                        |
+| tests        | jest against postgres 16 and redis 7 service containers |
+| secrets      | gitleaks, full history                                  |
+| SAST         | codeql, js and the workflows                            |
+| dependencies | audit-ci (`audit-ci.jsonc`), dependabot                 |
+| Dockerfile   | hadolint                                                |
+| image        | trivy (`.trivyignore`)                                  |
+
+Images are built once per commit. On main they are pushed to
+`ghcr.io/salon-web-app/salon-backend:<short sha>`, signed with cosign (keyless,
+GitHub OIDC) and get a signed SPDX SBOM. To check an image before running it:
+
+```bash
+cosign verify ghcr.io/salon-web-app/salon-backend:<sha> \
+  --certificate-identity https://github.com/Salon-Web-App/salon-backend/.github/workflows/image.yml@refs/heads/main \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
 
 ## Database changes
 
