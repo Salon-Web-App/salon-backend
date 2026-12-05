@@ -40,8 +40,8 @@
     "@prisma/client": "5.22.0",
     "adminjs": "^7.8.13",
     "bcryptjs": "^3.0.3",
-    "bullmq": "^6.3.14",
-    "cloudinary": "^2.4.0",
+    "bullmq": "^6.7.10",
+    "cloudinary": "^2.11.0",
     "connect-redis": "^7.1.1",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
@@ -59,23 +59,23 @@
     "rate-limit-redis": "^4.3.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "styled-components": "6.1.19",
+    "styled-components": "6.7.0",
     "twilio": "^5.2.3"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "eslint": "^9.39.5",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^5.2.0",
-    "globals": "^17.13.0",
+    "globals": "^17.14.0",
     "husky": "^9.1.7",
     "jest": "^30.5.2",
-    "lint-staged": "^17.6.0",
+    "lint-staged": "^17.6.2",
     "nodemon": "^3.1.4",
     "pino-pretty": "^13.2.0",
-    "prettier": "^3.9.10",
+    "prettier": "^3.10.1",
     "prisma": "5.22.0",
-    "supertest": "^7.3.1"
+    "supertest": "^7.3.2"
   }
 }
