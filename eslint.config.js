@@ -28,7 +28,7 @@ module.exports = [
   },
 
   // AdminJS custom components are ESM + JSX and run in the browser.
-{
+  {
     files: ["src/admin/components/**/*.jsx"],
     plugins: { react, "react-hooks": reactHooks },
     languageOptions: {

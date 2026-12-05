@@ -709,7 +709,6 @@ const BookingCardList = () => {
   useEffect(() => {
     load();
     setStaffFilterId(getStaffIdFilterFromUrl());
-     
   }, []);
 
   function handleBookingChanged(updatedRecord) {

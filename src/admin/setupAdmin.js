@@ -445,8 +445,7 @@ async function mountAdminPanel(app) {
             delete: {
               // Hidden from the toolbar; the custom Delete button calls it.
               isVisible: false,
-              guard:
-                "This will hide the booking from normal views but keep its history. Continue?",
+              guard: "This will hide the booking from normal views but keep its history. Continue?",
               handler: async (request, response, context) => {
                 const { record, currentAdmin } = context;
                 const existing = await prisma.booking.findUnique({
