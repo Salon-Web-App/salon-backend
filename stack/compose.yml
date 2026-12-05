@@ -78,7 +78,8 @@ services:
 
   frontend:
     build:
-      context: ../../frontend
+      # Defaults to the repo's clone name; override if checked out elsewhere.
+      context: ${FRONTEND_DIR:-../../salon-frontend}
       target: runtime
     image: salon-frontend:local
     stop_grace_period: 30s
