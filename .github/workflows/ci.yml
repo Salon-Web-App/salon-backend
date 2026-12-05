@@ -123,6 +123,20 @@ jobs:
       # --redact: the repo is public, so findings must not print the secret into the log.
       - run: ./gitleaks git --redact --verbose --no-banner .
 
+  audit:
+    name: npm-audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      # fails on high/critical in prod deps, except the allowlist in audit-ci.jsonc
+      - run: npx --yes audit-ci@7.1.1 --config audit-ci.jsonc
+
   hadolint:
     name: hadolint
     runs-on: ubuntu-24.04
