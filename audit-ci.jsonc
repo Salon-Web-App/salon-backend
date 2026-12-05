@@ -1,0 +1,22 @@
+{
+  "$schema": "https://github.com/IBM/audit-ci/raw/main/docs/schema.json",
+  "high": true,
+  "skip-dev": true,
+  // Known findings without a non-breaking fix. Remove an ID once its issue is closed.
+  "allowlist": [
+    // #12 nodemailer, needs v10
+    "GHSA-rcmh-qjqh-p98v",
+    "GHSA-p6gq-j5cr-w38f",
+    "GHSA-2x7j-588g-ccc2",
+    "GHSA-v53p-9fqp-m79j",
+    "GHSA-r7g4-qg5f-qqm2",
+    // #13 adminjs chain, no fix upstream
+    "GHSA-mh5m-5hw4-5c69",
+    "GHSA-vg35-5wq7-3x7w",
+    "GHSA-q742-qvgc-gc2f",
+    "GHSA-v98h-vmpc-fpqv",
+    "GHSA-x8j4-g9rr-8j87",
+    "GHSA-6g55-p6wh-862q",
+    "GHSA-r28c-9q8g-f849",
+  ],
+}
