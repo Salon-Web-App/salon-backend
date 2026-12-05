@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Least privilege: jobs only read the repo. Jobs that need more ask for it.
+permissions:
+  contents: read
+
+# A new push to the same PR cancels the run that is now stale.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Actions are pinned to a commit SHA: a tag can be moved, a SHA can't.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # Same images and settings as the "test" profile in docker-compose.yml,
+    # so CI and `make test` run against the same Postgres and Redis.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: salon_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test -d salon_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
+    # Dummy values: tests run with EMAIL_MODE/SMS_MODE=log and never call
+    # Cloudinary, so nothing here is a real secret.
+    env:
+      NODE_ENV: test
+      SERVICE_NAME: test
+      LOG_LEVEL: silent
+      TZ: Asia/Kathmandu
+      BUSINESS_TZ: Asia/Kathmandu
+      DATABASE_URL: postgresql://test:test@localhost:5432/salon_test
+      REDIS_URL: redis://localhost:6379
+      JWT_SECRET: test-jwt-secret
+      ADMIN_SESSION_SECRET: test-session-secret-not-for-real-use
+      FRONTEND_ORIGIN: http://localhost
+      CLOUDINARY_CLOUD_NAME: test
+      CLOUDINARY_API_KEY: test
+      CLOUDINARY_API_SECRET: test
+      EMAIL_MODE: log
+      SMS_MODE: log
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      # globalSetup applies the migrations, so a broken migration fails here too.
+      - run: npm run test:coverage
