@@ -24,6 +24,8 @@ jobs:
     permissions:
       contents: read
       packages: write # push to ghcr, main only
+    outputs:
+      ref: ${{ steps.push.outputs.ref }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,6 +75,7 @@ jobs:
             "$REF"
 
       - name: Push
+        id: push
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           REF: ${{ env.IMAGE }}:${{ steps.tag.outputs.sha }}
@@ -80,3 +83,60 @@ jobs:
         run: |
           echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker push "$REF"
+          # sign by digest, tags can be moved
+          echo "ref=$(docker inspect --format '{{index .RepoDigests 0}}' "$REF")" >> "$GITHUB_OUTPUT"
+
+  sign:
+    name: sign
+    needs: image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write # signature and sbom are stored next to the image
+      id-token: write # keyless signing with the workflow's OIDC token
+    env:
+      REF: ${{ needs.image.outputs.ref }}
+      IDENTITY: ${{ github.server_url }}/${{ github.workflow_ref }}
+      ISSUER: https://token.actions.githubusercontent.com
+    steps:
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.6
+
+      - name: Install syft
+        env:
+          VERSION: 1.57.2
+          SHA256: ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b
+        run: |
+          curl -sSfL -o syft.tar.gz \
+            "https://github.com/anchore/syft/releases/download/v${VERSION}/syft_${VERSION}_linux_amd64.tar.gz"
+          echo "${SHA256}  syft.tar.gz" | sha256sum -c -
+          tar -xzf syft.tar.gz syft
+
+      - name: Log in to ghcr
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: SBOM
+        run: ./syft scan "registry:$REF" -o spdx-json=sbom.spdx.json
+
+      - name: Sign and attest
+        run: |
+          cosign sign --yes "$REF"
+          cosign attest --yes --type spdxjson --predicate sbom.spdx.json "$REF"
+
+      # same check a deploy will do
+      - name: Verify
+        run: |
+          cosign verify --certificate-identity "$IDENTITY" --certificate-oidc-issuer "$ISSUER" "$REF" > /dev/null
+          cosign verify-attestation --type spdxjson \
+            --certificate-identity "$IDENTITY" --certificate-oidc-issuer "$ISSUER" "$REF" > /dev/null
+          echo "verified $REF"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: sbom.spdx.json
