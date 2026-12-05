@@ -12,8 +12,9 @@ browser ──► nginx :8080
             migrate (runs once before backend/worker start)
 ```
 
-Expects `backend/` and `frontend/` checked out side by side. Secrets are read
-from `backend/.env`.
+Expects `salon-backend` and `salon-frontend` checked out side by side (set
+`FRONTEND_DIR` if the frontend is somewhere else). Secrets are read
+from `salon-backend/.env`.
 
 ## Run
 
