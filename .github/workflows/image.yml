@@ -59,7 +59,8 @@ jobs:
           echo "${SHA256}  trivy.tar.gz" | sha256sum -c -
           tar -xzf trivy.tar.gz trivy
 
-      # fail on fixable HIGH/CRITICAL; known ones are in .trivyignore
+      # fail on fixable HIGH/CRITICAL, known ones are in .trivyignore.
+      # esbuild is skipped: build-time only, the admin bundle is prebuilt
       - name: Scan image
         env:
           REF: ${{ env.IMAGE }}:${{ steps.tag.outputs.sha }}
@@ -67,6 +68,7 @@ jobs:
           ./trivy image --no-progress --exit-code 1 \
             --severity HIGH,CRITICAL --ignore-unfixed \
             --ignorefile .trivyignore \
+            --skip-files app/node_modules/@esbuild/linux-x64/bin/esbuild \
             --db-repository mirror.gcr.io/aquasec/trivy-db,ghcr.io/aquasecurity/trivy-db \
             "$REF"
 
