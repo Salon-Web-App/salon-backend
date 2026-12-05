@@ -12,10 +12,10 @@ migrate:
 	docker compose run --rm migrate
 
 seed:
-	docker compose run --rm migrate npm run db:seed
+	docker compose run --rm migrate node prisma/seed.js
 
 db-status:
-	docker compose run --rm migrate npm run db:status
+	docker compose run --rm migrate node_modules/.bin/prisma migrate status
 
 logs:
 	docker compose logs -f app worker

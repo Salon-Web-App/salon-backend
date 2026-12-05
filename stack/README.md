@@ -20,7 +20,7 @@ from `salon-backend/.env`.
 
 ```bash
 make stack-up
-cd stack && docker compose run --rm migrate npm run db:seed
+cd stack && docker compose run --rm migrate node prisma/seed.js
 ```
 
 Open http://localhost:8080 (site) and http://localhost:8080/backoffice (admin).

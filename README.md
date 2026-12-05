@@ -22,7 +22,7 @@ One Docker image, three roles:
 | ------- | ------------------------- | ---------------------------------------------------- |
 | api     | `node src/server.js`      | port 3000, stateless, run 2+ replicas behind a proxy |
 | worker  | `node src/jobs/worker.js` | BullMQ queues and cron schedules                     |
-| migrate | `npm run db:migrate`      | one-off, runs before api and worker start            |
+| migrate | `prisma migrate deploy`   | one-off, runs before api and worker start            |
 
 ```
 proxy ─┬─ /api/*, /backoffice* ─► api (×N) ─┬─► PostgreSQL
