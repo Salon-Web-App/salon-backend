@@ -18,6 +18,5 @@ stack
 Dockerfile*
 docker-compose*.yml
 Makefile
-push.sh
 .husky
 .vscode
