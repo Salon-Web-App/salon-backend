@@ -1,0 +1,27 @@
+# known app dependency findings, remove when the issue is closed
+
+# multer 1.x, needs 2.x (#22)
+CVE-2025-47935
+CVE-2025-47944
+CVE-2025-48997
+CVE-2025-7338
+CVE-2026-2359
+CVE-2026-3304
+CVE-2026-3520
+CVE-2026-5079
+CVE-2026-77078
+CVE-2026-82333
+
+# nodemailer, needs v10 (#12)
+CVE-2025-14874
+CVE-2026-82659
+CVE-2026-82662
+GHSA-2x7j-588g-ccc2
+GHSA-v53p-9fqp-m79j
+
+# adminjs chain, no fix upstream (#13)
+CVE-2026-139998
+CVE-2026-47759
+CVE-2026-47760
+CVE-2026-47761
+CVE-2026-47762
