@@ -5,7 +5,7 @@
 FROM node:22.23.3-alpine3.24.2@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402 AS base
 WORKDIR /app
 # Prisma engines need openssl on Alpine.
-RUN apk add --no-cache openssl libc6-compat
+RUN apk upgrade --no-cache && apk add --no-cache openssl libc6-compat
 ENV NODE_ENV=production \
     NPM_CONFIG_UPDATE_NOTIFIER=false \
     NPM_CONFIG_FUND=false
@@ -55,7 +55,9 @@ COPY src ./src
 COPY --from=admin-bundle /app/.adminjs ./.adminjs
 ENV ADMIN_JS_SKIP_BUNDLE=true
 
-RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app app
+# no npm/npx/corepack at runtime, the app only needs node
+RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+ && addgroup -S -g 10001 app && adduser -S -u 10001 -G app app
 
 USER 10001:10001
 EXPOSE 3000
