@@ -136,3 +136,23 @@ jobs:
           node-version-file: .nvmrc
       # fails on high/critical in prod deps, except the allowlist in audit-ci.jsonc
       - run: npx --yes audit-ci@7.1.1 --config audit-ci.jsonc
+
+  hadolint:
+    name: hadolint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # sha256 from the release asset digest
+      - name: Install hadolint
+        env:
+          VERSION: 2.15.1
+          SHA256: c7187db94eeeeca956519a6af171adc31453941a1e777961f6e680f697c8c507
+        run: |
+          curl -sSfL -o hadolint \
+            "https://github.com/hadolint/hadolint/releases/download/v${VERSION}/hadolint-linux-x86_64"
+          echo "${SHA256}  hadolint" | sha256sum -c -
+          chmod +x hadolint
+      - run: ./hadolint Dockerfile

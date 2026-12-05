@@ -1,0 +1,3 @@
+ignored:
+  # alpine drops old apk versions; base image is digest-pinned instead
+  - DL3018

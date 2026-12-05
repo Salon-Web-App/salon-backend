@@ -55,8 +55,8 @@ COPY src ./src
 COPY --from=admin-bundle /app/.adminjs ./.adminjs
 ENV ADMIN_JS_SKIP_BUNDLE=true
 
-RUN addgroup -S app && adduser -S -G app app
+RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app app
 
-USER app
+USER 10001:10001
 EXPOSE 3000
 CMD ["node", "src/server.js"]
