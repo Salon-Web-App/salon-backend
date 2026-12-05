@@ -45,7 +45,7 @@ services:
     environment:
       <<: *backend-env
       SERVICE_NAME: migrate
-    command: ["npm", "run", "db:migrate"]
+    command: ["node_modules/.bin/prisma", "migrate", "deploy"]
     restart: "no"
     depends_on:
       db:
