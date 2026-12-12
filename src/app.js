@@ -4,6 +4,7 @@ const cors = require("cors");
 const helmet = require("helmet");
 const pinoHttp = require("pino-http");
 
+const { cookieSecure } = require("./config");
 const logger = require("./lib/logger");
 const lifecycle = require("./lib/lifecycle");
 const prisma = require("./lib/prisma");
@@ -116,8 +117,8 @@ async function buildApp() {
           ...helmet.contentSecurityPolicy.getDefaultDirectives(),
           "script-src": ["'self'", "'unsafe-inline'"],
           "img-src": ["'self'", "data:", "https://res.cloudinary.com"],
-          // TODO: remove once served over HTTPS
-          "upgrade-insecure-requests": null,
+          // https only, breaks the plain http local stack
+          "upgrade-insecure-requests": cookieSecure ? [] : null,
         },
       },
       // no-referrer makes Chromium send `Origin: null` on same-origin POSTs.
